@@ -4,13 +4,13 @@ from bs4 import BeautifulSoup
 import json
 
 
-def fetch_novel_directory(novel_id,name):
+def fetch_novel_directory(novel_id, name):
     novel_url = f'https://fanqienovel.com/page/{novel_id}'
     response = requests.get(novel_url)
     if response.status_code == 200:
         html_content = response.text
-        novel_info = extract_novel_info(html_content,novel_id)
-        directory_pattern = r'"followStatus":0,"itemIds":(\[.*?\]),"hasFetchDirectory"'
+        novel_info = extract_novel_info(html_content, novel_id)
+        directory_pattern = r'"itemIds":(\[.*?\]),"hasFetchDirectory"'
         matches = re.findall(directory_pattern, html_content, re.S)
         if matches:
             directory_item_ids = matches[0]
@@ -40,7 +40,7 @@ def extract_jsonld(soup):
     return jsonld_data
 
 
-def extract_novel_info(html_content,novel_id):
+def extract_novel_info(html_content, novel_id):
     soup = BeautifulSoup(html_content, 'html.parser')
     jsonld_data = extract_jsonld(soup)
     author = jsonld_data.get('author', [{}])[0].get('name')
@@ -50,14 +50,18 @@ def extract_novel_info(html_content,novel_id):
         'author': author,
         'title': title,
         'latest_update': latest_update,
-        'novel_id':novel_id
+        'novel_id': novel_id
     }
+
+
 def initialize_first_run(novel_id):
     novel_url = f'https://fanqienovel.com/page/{novel_id}'
     response = requests.get(novel_url)
     if response.status_code == 200:
         html_content = response.text
-        novel_info = extract_novel_info(html_content,novel_id)
+        novel_info = extract_novel_info(html_content, novel_id)
         return novel_info['title'][:novel_info['title'].find('完')]
     else:
         return None
+
+
